@@ -1,4 +1,5 @@
 import { defineConfig, loadEnv } from "vite";
+import handleReports from "./api/reports.js";
 import { handleChat } from "./server/chat.js";
 
 export default defineConfig(({ mode }) => {
@@ -6,6 +7,10 @@ export default defineConfig(({ mode }) => {
     mode, process.cwd(), ["DEEPSEEK_API_KEY", "OPENAI_API_KEY"],
   );
   const installChat = (server) => {
+    server.middlewares.use((req, res, next) => {
+      if (req.url?.split("?")[0] === "/api/reports") return void handleReports(req, res);
+      next();
+    });
     server.middlewares.use("/api/chat", (request, response) => {
       void handleChat(request, response, apiKey, openAiKey);
     });

@@ -678,3 +678,41 @@ export const mercados = {
     },
   ],
 };
+const additionalResults = [
+  [6, "Aumento cercano al 50 % en algunas zonas de intervención", "OC1.1"],
+  [7, 30000, "OC1.2 · Superficie en consolidación"],
+  [8, 392, "OC1.2 · Superficie en consolidación"],
+  [9, "Expansión al norte y este de Santa Cruz mediante empresas, colonias y asociaciones agrícolas", "OC1.3"],
+  [10, "Aproximadamente 700 ha nuevas y 2.700 ha en consolidación", "OC1.4"],
+  [11, "Aproximadamente 400 cabezas en Concepción y 40 vacas lecheras en pruebas en Montero", "OC1.5"],
+  [12, "295 unidades productivas familiares en consolidación", "OC2.1 · Chiquitanía"],
+  [13, 117, "OC2.1 · Valles Cruceños"],
+  [16, "Coordinación con gobiernos municipales y empresas exportadoras", "OC2.3 · Chiquitanía"],
+  [17, "Convenios con seis municipios y acuerdos con instituciones aliadas", "OC2.3 · Valles Cruceños"],
+  [19, "Sesiones prácticas con FCBC y participación de gobiernos municipales en los Valles", "OC3.1"],
+  [20, "Ocho ensayos sistematizados y materiales en preparación con Santa Cruz Agropecuaria", "OC3.2"],
+  [14, 23, "Cuadro de técnicos capacitados por institución en Chiquitanía"],
+  [15, 11, "Cuadro de técnicos capacitados en Valles Cruceños"],
+  [18, "Tres distribuidores identificados en cuatro municipios", "Distribuidores de Chiquitanía"],
+  [28, "Seis productores ganaderos utilizan probióticos", "Resultados territoriales de Chiquitanía"],
+  [29, "Se identifican alcaldías, instituciones y empresas aliadas. El cuadro no cuantifica convenios firmados.", "Resultados territoriales de Chiquitanía"],
+  [30, "Cinco entidades mencionadas y 20 técnicos capacitados. Falta el total de eventos.", "Resultados territoriales de Chiquitanía"],
+  [31, "En planificación", "Posicionamiento y comunicación"],
+  [37, "Un catálogo de productos", "Posicionamiento y comunicación"],
+];
+for (const [row, value, section] of additionalResults) {
+  const indicator = mercados.indicators.find(i => i.id === `MML-${row}`);
+  mercados.observations.push({
+    id: `ABR-${row}`, indicatorId: indicator.id, territory: indicator.territory, value,
+    ...mercados.reportingPeriod, source: `Informe técnico enero–abril 2026 · ${section}`,
+  });
+}
+mercados.upcoming.push({
+  id: "DEMO-MI-01", date: "2026-05-08", place: "Santa Cruz", lead: "Equipo técnico",
+  title: "Ejemplo de seguimiento: verificar las mediciones pendientes de la matriz",
+  activity: "MI.1",
+});
+
+mercados.periodRisks = [
+  { ...mercados.reportingPeriod, id: "Informe · cuadro de riesgos", text: "En Chiquitanía, el informe califica como altos los riesgos por incendios, bloqueos y falta de combustible. En los Valles, califica como medios los riesgos por bloqueos y falta de combustible." },
+];

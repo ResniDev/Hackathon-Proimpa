@@ -129,3 +129,19 @@
 }
 
 }
+.report-builder{min-width:0}
+.report-cover{border-radius:14px;padding:clamp(20px,4vw,42px);color:white;background:linear-gradient(100deg,#143b32 20%,#173e32b8 62%,#193b3355),url('/altiplano.webp') center 54%/cover}
+.report-cover small{letter-spacing:.15em;font-size:10px;font-weight:700;color:#c5deba}
+.report-cover h2{font-size:clamp(28px,4vw,48px);line-height:1.1;color:white;margin:12px 0 4px}
+.report-cover p{margin:0 0 14px}.report-cover a{color:white;text-underline-offset:4px;font-size:13px}
+.report-process{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:20px 0 0;font-size:12px}
+.report-process span{display:inline-flex;align-items:center;gap:6px;background:#edf3eb;border-radius:20px;padding:7px 10px;color:#274f3e}
+.report-process i{display:inline-block;color:#386e52;transform:rotate(-120deg)}
+.report-process span:nth-child(2) i{color:#8a6244}.report-process span:nth-child(3) i{color:#67619a}
+.report-process[data-working] i{animation:report-pointer .85s ease-in-out infinite alternate}
+.report-process span:nth-child(2) i{animation-delay:-.35s}.report-process span:nth-child(3) i{animation-delay:-.6s}
+.report-process output{color:#486153}.report-builder [hidden]{display:none!important}
+@keyframes report-pointer{to{transform:translate(4px,-4px) rotate(-105deg)}}
+@media(prefers-reduced-motion:reduce){.report-process[data-working] i{animation:none}}
+
+.report-sharing:has(:not([hidden])) { margin-top: 12px; }

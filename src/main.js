@@ -1,3 +1,4 @@
+import { mountReportStudio } from "./report-studio.js";
 import { mountFleet } from "./fleet.js";
 import {
   renderReportForm,
@@ -106,8 +107,9 @@ const names = {
 const pendingRequests = new Set();
 let listening = false;
 let voiceNotice = "";
-let page = new URLSearchParams(location.search).get("view") === "rutas" ? "Fleet" : Object.hasOwn(layouts, requestedLayout) ? "Overview" : "Chat";
+let page = new URLSearchParams(location.search).get("view") === "informes" ? "Reports" : new URLSearchParams(location.search).get("view") === "rutas" ? "Fleet" : Object.hasOwn(layouts, requestedLayout) ? "Overview" : "Chat";
 let disposeFleet;
+let disposeReport;
 
 let toastTimer;
 
@@ -305,7 +307,9 @@ function overview() {
   );
 }
 
-function render() {
+function render(reportPeriod) {
+  disposeReport?.();
+  disposeReport = undefined;
   disposeFleet?.();
   disposeFleet = undefined;
   app.classList.toggle('fleet-mode', page === 'Fleet');
@@ -350,6 +354,7 @@ function render() {
     }</main></div><div class="toast" hidden>${icon("check")} <span></span></div>`;
   if (page === "Fleet") disposeFleet = mountFleet(document.querySelector("#fleet"), project, localDay(), escape, icon, refreshIcons, projects);
   else refreshIcons();
+  if (page === "Reports") disposeReport = mountReportStudio(project, reportPeriod);
 }
 
 function openVisitForm() {
@@ -571,6 +576,9 @@ function performView(action) {
       (action.endDate
         ? end.slice(0, 8) + "01"
         : target.reportingPeriod?.startDate || end.slice(0, 8) + "01");
+    project = target;
+    page = "Reports";
+    render({ start, end });
     return downloadTechnicalReport(target, start, end).catch(() =>
       notify("No se pudo generar el documento Word."),
     );

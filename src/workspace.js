@@ -14,6 +14,16 @@ export function loadWorkspace() {
     if (!state.projects.some((p) => p.id === template.id))
       state.projects.push(structuredClone(template));
   }
+  const markets = state.projects.find(p => p.id === "mercados");
+  const template = seed.find(p => p.id === "mercados");
+  if (markets && template) {
+    for (const key of ["observations", "upcoming", "periodRisks"]) {
+      markets[key] ||= [];
+      for (const item of template[key]) {
+        if (!markets[key].some(existing => existing.id === item.id)) markets[key].push(structuredClone(item));
+      }
+    }
+  }
   return state;
 }
 export function saveWorkspace(state) {

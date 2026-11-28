@@ -116,3 +116,4 @@ main {width:100%;max-width:1400px;padding:24px clamp(14px,2.4vw,38px) 40px}
 .incident [data-dismiss-event]{float:right;min-width:30px;min-height:30px;margin:0;color:#303931;font-size:17px}
 .map-tools [data-play]{min-width:38px;min-height:38px}
 @media(max-width:680px){.terrain .incident{bottom:11px;left:9px;width:calc(100% - 18px)}}
+.terrain .fleet-map{isolation:isolate;z-index:0}.terrain .incident{z-index:460}

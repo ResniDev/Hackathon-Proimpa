@@ -1,3 +1,4 @@
+import { collectReportData, dateLabel, missing, observationAmount, executiveSummary } from "./report-model.js";
 import "./technical-report.css";
 
 const esc = (v = "") =>
@@ -8,123 +9,6 @@ const esc = (v = "") =>
         c
       ],
   );
-const dateLabel = (date) =>
-  /^\d{4}-\d{2}-\d{2}$/.test(date || "")
-    ? new Intl.DateTimeFormat("es-BO", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-        timeZone: "UTC",
-      }).format(new Date(date + "T00:00:00Z"))
-    : "Sin fecha";
-const missing = "Sin datos registrados";
-const observationAmount = (o) =>
-  typeof o.value === "number"
-    ? `${o.value} de ${o.indicator?.target ?? missing} ${o.indicator?.unit || ""}`
-    : String(o.value);
-
-export function collectReportData(project, startDate, endDate) {
-  const visits = (project.visits || [])
-    .filter(
-      (v) => v.status === "Synced" && v.date >= startDate && v.date <= endDate,
-    )
-    .sort((a, b) => a.date.localeCompare(b.date));
-  const territories = [
-    ...new Set(visits.map((v) => v.place).filter(Boolean)),
-  ].map((place) => ({
-    place,
-    visits: visits.filter((v) => v.place === place),
-  }));
-  const observations = (project.observations || []).filter(
-    (o) => o.startDate >= startDate && o.endDate <= endDate,
-  );
-  const indicators = (project.indicators || []).map((indicator) => {
-    const evidence = visits.flatMap((visit) =>
-      (visit.measures || [])
-        .filter(
-          (m) =>
-            m.indicatorId === indicator.id &&
-            typeof m.value === "number" &&
-            Number.isFinite(m.value),
-        )
-        .map((m) => ({ value: m.value, id: visit.id })),
-    );
-    const aggregate = observations.filter(
-      (o) => o.indicatorId === indicator.id,
-    );
-    const values = [
-      ...evidence.map((item) => ({ value: item.value, source: item.id })),
-      ...aggregate.map((o) => ({ value: o.value, source: o.id })),
-    ];
-    const progress = values.length
-      ? indicator.aggregation === "sum" &&
-        values.every(
-          (v) => typeof v.value === "number" && Number.isFinite(v.value),
-        )
-        ? String(values.reduce((sum, v) => sum + v.value, 0))
-        : values.map((v) => `${v.value} (${v.source})`).join("; ")
-      : missing;
-    return {
-      ...indicator,
-      progress,
-      evidence: [...new Set(values.map((item) => item.source))],
-    };
-  });
-  const fieldMeasures = visits.flatMap((visit) =>
-    (visit.measures || []).map((m) => ({
-      id: visit.id,
-      indicatorId: m.indicatorId,
-      value: m.value,
-      territory:
-        indicators.find((i) => i.id === m.indicatorId)?.territory ||
-        visit.place,
-      startDate: visit.date,
-      endDate: visit.date,
-    })),
-  );
-  const territorialObservations = [...observations, ...fieldMeasures].map(
-    (o) => ({
-      ...o,
-      indicator: indicators.find((i) => i.id === o.indicatorId),
-    }),
-  );
-  const risks = visits.flatMap((v) =>
-    [
-      ...(Array.isArray(v.risks) ? v.risks : v.risks ? [v.risks] : []),
-      ...(v.reportLabels?.section === "riesgos" && v.notes ? [v.notes] : []),
-    ].map((risk) => ({ text: String(risk), id: v.id })),
-  );
-  const commitments = (project.upcoming || [])
-    .filter((item) => item.date > endDate)
-    .sort((a, b) => a.date.localeCompare(b.date));
-  return {
-    visits,
-    territories,
-    indicators,
-    risks,
-    commitments,
-    observations,
-    territorialObservations,
-  };
-}
-
-function executiveSummary(data) {
-  const covered = data.indicators.filter((i) => i.evidence.length).length;
-  if (!covered)
-    return data.indicators.length
-      ? "El período no tiene mediciones vinculadas a la matriz."
-      : "El informe reúne las actividades registradas por el equipo de campo.";
-  const byTerritory = new Map();
-  for (const o of data.territorialObservations) {
-    if (typeof o.value === "number" && !byTerritory.has(o.territory))
-      byTerritory.set(o.territory, o);
-  }
-  const examples = Array.from(byTerritory.values())
-    .slice(0, 3)
-    .map((o) => `${o.territory}: ${observationAmount(o)} (${o.id}).`);
-  return `Hay avances documentados en ${covered} de ${data.indicators.length} filas de la matriz. ${examples.join(" ")}`;
-}
-
 export function renderReportForm(project) {
   const now = new Date();
   const end = [
@@ -134,7 +18,23 @@ export function renderReportForm(project) {
   ].join("-");
   const start = project.reportingPeriod?.startDate || end.slice(0, 8) + "01";
   const defaultEnd = project.reportingPeriod?.endDate || end;
-  return `<section class="report-builder card"><div><span class="report-eyebrow">INFORME TÉCNICO</span><h2>Preparar informe</h2><p>Selecciona el período para revisar los registros sincronizados antes de descargar el documento Word.</p></div><form id="technical-report-form" class="report-form"><label>Desde<input type="date" name="startDate" required value="${esc(start)}"></label><label>Hasta<input type="date" name="endDate" required value="${esc(defaultEnd)}"></label><div class="report-form-actions"><button class="button secondary" type="submit" name="action" value="preview">Vista previa</button><button class="button primary" type="submit" name="action" value="download">Descargar Word</button></div></form><div id="technical-report-preview" aria-live="polite"></div></section>`;
+  const published = project.id === "mercados"
+    ? '<a href="/informes/mercados-2026-01-04.pdf" target="_blank" rel="noopener">Abrir edición enero–abril 2026 ↗</a>' : "";
+  return `<section class="report-builder card">
+    <header class="report-cover"><small>PROINPA · CUADERNO DE CAMPO</small><h2>Informe técnico</h2><p>${esc(project.title)}</p>${published}</header>
+    <form id="technical-report-form" class="report-form">
+      <label>Desde<input type="date" name="startDate" required value="${esc(start)}"></label>
+      <label>Hasta<input type="date" name="endDate" required value="${esc(defaultEnd)}"></label>
+      <div class="report-form-actions"><button class="button secondary" value="download">Descargar Word</button>
+      <a class="button primary" id="current-pdf" hidden>Descargar PDF</a></div>
+    </form>
+    <div class="report-form-actions report-sharing">
+      <a class="button secondary" id="shared-pdf" hidden target="_blank" rel="noopener">Abrir PDF compartido ↗</a>
+      <button class="button secondary" id="copy-report" hidden>Copiar enlace</button>
+      <button class="button secondary" id="retry-report" hidden>Reintentar publicación</button>
+    </div>
+    <div class="report-process" aria-live="polite">${["Matriz", "Evidencias", "Edición PDF"].map(label => `<span><i aria-hidden="true">➤</i>${label}</span>`).join("")}<output></output></div>
+    <div id="technical-report-preview"></div></section>`;
 }
 
 export function renderReportPreview(project, startDate, endDate) {
