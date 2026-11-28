@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { get, put } from "@vercel/blob";
+import { canReadHistory, historyPage } from "../server/report-history.js";
 import { projects } from "../src/data.js";
 import { createReportPdf } from "../src/report-pdf.js";
 
@@ -16,9 +17,20 @@ export default async function reports(req, res) {
   };
   try {
     if (req.method === "GET" || req.method === "HEAD") {
-      const id = new URL(req.url, "http://localhost").searchParams.get("id");
+      const params = new URL(req.url, "http://localhost").searchParams;
+      if (params.has("history")) {
+        if (!canReadHistory(req.headers.authorization)) return send(401, {});
+        return send(200, await historyPage(params.get("cursor")));
+      }
+      const id = params.get("id");
       if (!uuid.test(id)) return send(404, { error: "Informe desconocido" });
-      const stored = await get(`informes/${id}.pdf`, { access: "private" });
+      let pathname = `informes/${id}.pdf`;
+      if (params.has("projectId")) {
+        const { projectId, start, end } = Object.fromEntries(params);
+        if (!projects.some(p => p.id === projectId) || !day(start) || !day(end)) return send(404, {});
+        pathname = `informes/${projectId}/${start}/${end}/${id}.pdf`;
+      }
+      const stored = await get(pathname, { access: "private" });
       if (!stored?.stream) return send(404, { error: "Informe desconocido" });
       res.writeHead(200, {
         "Content-Type": "application/pdf",
@@ -55,8 +67,8 @@ export default async function reports(req, res) {
       bytes = Buffer.from(createReportPdf({ ...template, visits, upcoming }, start, end).output("arraybuffer"));
     } catch { return send(400, { error: "No se pudo preparar el PDF" }); }
     const id = randomUUID();
-    await put(`informes/${id}.pdf`, bytes, { access: "private", contentType: "application/pdf", addRandomSuffix: false });
-    return send(201, { path: `/api/reports?id=${id}` });
+    await put(`informes/${projectId}/${start}/${end}/${id}.pdf`, bytes, { access: "private", contentType: "application/pdf", addRandomSuffix: false });
+    return send(201, { path: "/api/reports?" + new URLSearchParams({ id, projectId, start, end }) });
   } catch {
     if (res.headersSent) return res.destroy();
     send(503, { error: "No se pudo acceder al archivo de informes" });

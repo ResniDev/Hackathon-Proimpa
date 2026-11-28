@@ -1,3 +1,4 @@
+import { mountHistory, renderHistory } from "./report-history.js";
 import { mountReportStudio } from "./report-studio.js";
 import { mountFleet } from "./fleet.js";
 import {
@@ -80,6 +81,7 @@ const nav = [
   ["Activities", "folder-kanban"],
   ["Field visits", "clipboard-list"],
   ["Reports", "file-text"],
+  ["History", "clock-3"],
 ];
 const layouts = {
   overview: "Operations overview",
@@ -103,11 +105,12 @@ const names = {
   Activities: "Actividades",
   "Field visits": "Visitas",
   Reports: "Informes",
+  History: "Historial de informes",
 };
 const pendingRequests = new Set();
 let listening = false;
 let voiceNotice = "";
-let page = new URLSearchParams(location.search).get("view") === "informes" ? "Reports" : new URLSearchParams(location.search).get("view") === "rutas" ? "Fleet" : Object.hasOwn(layouts, requestedLayout) ? "Overview" : "Chat";
+let page = new URLSearchParams(location.search).get("view") === "historial" ? "History" : new URLSearchParams(location.search).get("view") === "informes" ? "Reports" : new URLSearchParams(location.search).get("view") === "rutas" ? "Fleet" : Object.hasOwn(layouts, requestedLayout) ? "Overview" : "Chat";
 let disposeFleet;
 let disposeReport;
 
@@ -320,6 +323,7 @@ function render(reportPeriod) {
     Overview: project.title,
     Activities: "Entregables previstos y avance registrado.",
     "Field visits": "Bitácora de salidas del equipo técnico.",
+    History: "Consulta los PDF guardados por proyecto y período.",
     Reports: "Descarga los informes del proyecto con sus registros de campo.",
   };
   const isChat = page === "Chat";
@@ -350,10 +354,11 @@ function render(reportPeriod) {
         : page === "Fleet" ? '<div id="fleet"></div>' : `
     <div class="page-heading"><div><h1>${names[page]}</h1><p>${subtitles[page]}</p></div><button class="button primary" data-log>${icon("plus")} Registrar visita</button></div>
     ${pending ? `<div class="sync-banner"><b>${pending} borradores pendientes</b><button class="button secondary" data-sync>Incorporar a informes</button></div>` : ""}
-    ${{ Overview: overview, Activities: () => activityCard(true), "Field visits": () => visitLog(true), Reports: reports }[page]()}`
+    ${{ Overview: overview, Activities: () => activityCard(true), "Field visits": () => visitLog(true), Reports: reports, History: renderHistory }[page]()}`
     }</main></div><div class="toast" hidden>${icon("check")} <span></span></div>`;
   if (page === "Fleet") disposeFleet = mountFleet(document.querySelector("#fleet"), project, localDay(), escape, icon, refreshIcons, projects);
   else refreshIcons();
+  if (page === "History") disposeReport = mountHistory(project, projects);
   if (page === "Reports") disposeReport = mountReportStudio(project, reportPeriod);
 }
 
