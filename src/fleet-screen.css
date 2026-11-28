@@ -1,0 +1,50 @@
+/* The terrain is the viewport. Only interactive surfaces sit above it. */
+#app.fleet-mode {display:block;min-height:100dvh}
+#app.fleet-mode .workspace main {padding:0;margin:0;max-width:none}
+#app.fleet-mode .mission {position:fixed;inset:0;display:block;border:0;border-radius:0;overflow:hidden;color:#282b25}
+#app.fleet-mode .terrain {position:absolute;inset:0;min-height:0;border-radius:0}
+#app.fleet-mode .fleet-map,#app.fleet-mode .terrain-shade {inset:0}
+#app.fleet-mode .terrain-shade {background:linear-gradient(160deg,#111a1dc4,transparent 35%),linear-gradient(0deg,#10191e59,transparent 29%)}
+#app.fleet-mode .sidebar {display:none}
+#app.fleet-mode.atlas-nav-open .sidebar {display:flex;position:fixed;z-index:1100;top:66px;left:18px;bottom:auto;width:210px;height:auto;padding:18px;border-radius:18px;box-shadow:0 10px 34px #0b120d50}
+#app.fleet-mode.atlas-nav-open .sidebar nav {display:grid;overflow:visible}
+#app.fleet-mode.atlas-nav-open .nav-label,#app.fleet-mode.atlas-nav-open .sidebar-bottom {display:none}
+#app.fleet-mode.atlas-nav-open .sidebar .brand {margin-bottom:8px}
+#app.fleet-mode .topbar {position:fixed;z-index:800;top:18px;left:71px;right:auto;height:38px;padding:0;background:none;border:0}
+#app.fleet-mode .topbar .breadcrumb,#app.fleet-mode .topbar .avatar {display:none}
+#app.fleet-mode .project-picker,.atlas-menu,.atlas-actions button,#app.fleet-mode .map-tools button {display:inline-flex;align-items:center;justify-content:center;gap:8px;color:#fbfcf6;background:#1e2727bd;border:1px solid #ffffff48;border-radius:30px;height:38px;box-shadow:0 4px 14px #12181016;backdrop-filter:blur(14px)}
+#app.fleet-mode .project-picker {padding:0 12px}
+#app.fleet-mode .project-picker select {color:white;background:transparent}
+#app.fleet-mode .project-picker option {color:#182824;background:white}
+.atlas-menu {position:absolute;top:18px;left:20px;z-index:490;width:40px}
+.atlas-menu svg,.atlas-actions svg {width:16px;height:16px}
+#app.fleet-mode .map-title {top:84px;left:clamp(20px,3vw,55px)}
+#app.fleet-mode .map-title h1 {font-size:clamp(36px,4.7vw,78px);letter-spacing:-.065em}
+#app.fleet-mode .map-tools {top:18px;right:21px;bottom:auto}
+.atlas-actions {position:absolute;z-index:495;right:22px;bottom:34px;display:flex;gap:6px}
+.atlas-actions button {padding:0 14px;font-size:12px;font-weight:650}
+.atlas-actions button[aria-expanded=true] {background:#fffdf1;color:#27312a}
+.atlas-actions b {font:700 10px monospace;background:#ffbe4f;border-radius:14px;padding:3px 6px;color:#30271c}
+#app.fleet-mode .vehicle-dock {position:absolute;z-index:480;right:22px;top:74px;width:clamp(246px,22vw,330px);max-height:calc(100dvh - 165px);overflow:auto;overscroll-behavior:contain;background:#f4f4eaf2;backdrop-filter:blur(18px);border:1px solid #ffffffad;border-radius:23px;padding:18px;box-shadow:0 12px 38px #10171240;scrollbar-width:thin}
+#app.fleet-mode .vehicle-dock[hidden] {display:none}
+#app.fleet-mode .field-van {height:clamp(100px,15vh,156px)}
+#app.fleet-mode .map-card,#app.fleet-mode .incident {bottom:80px;left:clamp(18px,3vw,55px);right:auto;background:#fffdf3f2;border-radius:18px;box-shadow:0 12px 35px #11191d38}
+#app.fleet-mode .map-key {bottom:35px;left:clamp(18px,3vw,55px)}
+#app.fleet-mode .leaflet-bottom.leaflet-right .leaflet-control-zoom {position:fixed;bottom:91px;right:auto;left:clamp(18px,3vw,55px);margin:0;display:none}
+#app.fleet-mode .leaflet-control-attribution {background:#202723a6;color:white;padding-inline:6px}#app.fleet-mode .leaflet-control-attribution a{color:white}
+.fleet-brief {border:0;border-radius:22px;width:min(720px,94vw);max-height:84dvh;padding:19px;background:#f7f7ee}
+.fleet-brief::backdrop {background:#101a1c73;backdrop-filter:blur(5px)}
+.fleet-brief>.list-heading {margin-bottom:13px}.fleet-brief>.list-heading button {height:32px;width:32px;justify-content:center;font-size:19px}
+@media(max-width:760px){
+ #app.fleet-mode .vehicle-dock {top:auto;right:12px;left:12px;width:auto;bottom:80px;max-height:55dvh;border-radius:22px}
+ #app.fleet-mode .map-title {top:80px;left:18px}
+ #app.fleet-mode .map-tools {top:auto;bottom:90px;right:12px;flex-direction:column}
+ #app.fleet-mode .atlas-actions {right:auto;left:50%;transform:translateX(-50%);bottom:26px;white-space:nowrap}
+ #app.fleet-mode .map-key {top:160px;bottom:auto;left:18px}
+ #app.fleet-mode .terrain .map-card {display:block;width:auto;min-width:155px;min-height:0;bottom:85px;left:14px;right:auto;padding:12px 14px}
+ #app.fleet-mode .terrain .incident {width:min(340px,calc(100vw - 76px));bottom:85px;left:13px}
+ #app.fleet-mode .map-tools button span {display:none}
+ #app.fleet-mode .topbar {left:63px}
+ #app.fleet-mode .atlas-menu {left:15px}
+}
+@media(min-width:761px){#app.fleet-mode .leaflet-bottom.leaflet-right .leaflet-control-zoom{display:flex;position:fixed;left:auto;right:clamp(290px,calc(22vw + 38px),375px);bottom:36px;gap:3px}#app.fleet-mode .terrain .leaflet-bar a{margin:0}}

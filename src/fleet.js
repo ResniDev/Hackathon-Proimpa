@@ -1,3 +1,4 @@
+import "./fleet-screen.css";
 import { simulatedTrack } from "./fleet-motion.js";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -39,18 +40,19 @@ export function mountFleet(root, project, today, esc, icon, refresh, projects) {
     ...p.upcoming.map(v=>({project:p.name,title:v.title,date:v.date,lead:v.lead,state:"Programado",id:v.id})),
   ]).sort((a,b)=>b.date.localeCompare(a.date));
   root.innerHTML=`<div class="mission"><section class="terrain" aria-label="Seguimiento de rutas">
-    <div class="fleet-map"></div><div class="terrain-shade"></div>
+    <div class="fleet-map"></div><button class="atlas-menu" aria-label="Navegación principal" aria-expanded="false">${icon("list")}</button><div class="terrain-shade"></div>
     <header class="map-title"><div class="signal">${icon("radio")} TELEMETRÍA SIMULADA</div><h1>Control de rutas<span>.</span></h1><p>${esc(project.location)} <i></i> ${routes.length} unidades de demostración</p></header>
     <div class="map-tools"><button data-play aria-label="Pausar simulación">Ⅱ</button><button data-theme title="Cambiar capa del mapa">${icon("layers")} <span>Satélite</span></button><button data-fit aria-label="Centrar flota" title="Centrar flota">${icon("crosshair")}</button></div>
     <div class="map-card"><div class="telemetry"></div><button class="route-outcome" data-outcome hidden></button></div><aside class="incident" hidden aria-live="polite"><button type="button" data-dismiss-event aria-label="Cerrar alerta">×</button><small>ALERTA DE FLOTA</small><strong></strong><p class="incident-state"></p><div class="incident-report"></div><button data-retry-event hidden>Reintentar análisis</button></aside><div class="map-key"><i></i> Recorrido <b></b> Planificado</div></section>
-    <aside class="vehicle-dock"><div class="dock-label"><span>UNIDAD SELECCIONADA</span>${icon("truck")}</div>
+    <div class="atlas-actions"><button data-vehicle aria-expanded="true" aria-controls="vehicle-dock">${icon("truck")} Flota <b>${routes.length}</b></button><button data-brief>${icon("file-text")} Parte de campo</button></div>
+    <aside class="vehicle-dock" id="vehicle-dock"><div class="dock-label"><span>UNIDAD SELECCIONADA</span>${icon("truck")}</div>
     <div class="vehicle-title"><h2>Van de campo</h2><b class="unit-id"></b></div><img class="field-van" src="/campo-van.webp" alt="Van blanca de campo con identificación PROINPA">
     <div class="trip-strip"></div><ol class="dispatch-feed" aria-label="Bitácora del recorrido"></ol><details class="manifest"><summary>${icon("users")} A bordo <span></span></summary><div></div></details>
     <div class="list-heading"><h3>Recorridos de muestra</h3><button data-trips>Ver todos ${icon("list")}</button></div>
     <div class="route-list">${routes.map((r,i)=>`<button data-route="${i}"><span><small>${r.id}</small><strong>${r.base} → ${r.destination}</strong></span><b>${num(distance(r))} km</b></button>`).join("")}</div>
     </aside></div>
-    <div class="fleet-bottom"><section><h2>${icon("sparkles")} Control de gastos</h2><div class="fuel-case"></div><p class="decision" role="status"></p><details class="report-details"><summary>Parte de campo</summary><p class="fleet-report"></p></details><button class="retry" data-analysis>Volver a analizar</button></section>
-    <section><h2>${icon("calendar-days")} Recordatorios <small>${notices.length}</small></h2>${notices.map(n=>`<article class="due-row"><span>${esc(n.label)}</span><b>${esc(n.title)}</b><small>${esc(n.owner)} · ${esc(n.date)}</small></article>`).join("") || "<p>Sin pendientes esta semana.</p>"}</section></div>
+    <dialog class="fleet-brief"><div class="list-heading"><h2>Parte de campo</h2><button data-close-brief aria-label="Cerrar parte">×</button></div><div class="fleet-bottom"><section><h2>${icon("sparkles")} Control de gastos</h2><div class="fuel-case"></div><p class="decision" role="status"></p><details class="report-details"><summary>Parte de campo</summary><p class="fleet-report"></p></details><button class="retry" data-analysis>Volver a analizar</button></section>
+    <section><h2>${icon("calendar-days")} Recordatorios <small>${notices.length}</small></h2>${notices.map(n=>`<article class="due-row"><span>${esc(n.label)}</span><b>${esc(n.title)}</b><small>${esc(n.owner)} · ${esc(n.date)}</small></article>`).join("") || "<p>Sin pendientes esta semana.</p>"}</section></div></dialog>
     <dialog class="trip-directory"><div class="list-heading"><h2>Todos los viajes</h2><button data-close aria-label="Cerrar">${icon("x")}</button></div><label>Estado <select data-filter><option>Todos</option><option>Muestra</option><option>En curso</option><option>En pausa</option><option>Registrado</option><option>Programado</option><option>Finalizado</option></select></label><div class="trip-rows"></div></dialog>`;
   const map=L.map(q(".fleet-map"),{zoomControl:false,zoomSnap:.25,scrollWheelZoom:false});
   L.control.zoom({position:"bottomright"}).addTo(map);
@@ -59,10 +61,41 @@ export function mountFleet(root, project, today, esc, icon, refresh, projects) {
   layers[0].addTo(map);
   let layer=0, current=0, generation=0, disposed=false;
   q("[data-theme]").onclick=()=>{map.removeLayer(layers[layer]);layer=(layer+1)%layers.length;layers[layer].addTo(map);q("[data-theme] span").textContent=["Satélite","Oscuro","Claro"][layer];};
-  const fit=points=>map.fitBounds(L.latLngBounds(points),{paddingTopLeft:[35,110],paddingBottomRight:[40,100],animate:false,maxZoom:13});
+  const mobile=window.matchMedia("(max-width: 760px)");
+  const dock=q(".vehicle-dock"), vehicle=q("[data-vehicle]"), menu=q(".atlas-menu");
+  const app=root.closest("#app");
+  function setMenu(open){
+    app.classList.toggle("atlas-nav-open",open);
+    menu.setAttribute("aria-expanded",String(open));
+  }
+  menu.onclick=()=>setMenu(menu.getAttribute("aria-expanded")!=="true");
+  const fit=points=>map.fitBounds(L.latLngBounds(points),{
+    paddingTopLeft:[mobile.matches?32:70,mobile.matches?142:120],
+    paddingBottomRight:[mobile.matches || dock.hidden?42:dock.offsetWidth+75,mobile.matches?125:110],
+    animate:false,maxZoom:13
+  });
   const zoomAll=()=>fit(routes.flatMap(r=>r.actual.concat(r.planned)));
+  function setDock(open){
+    dock.hidden=!open;
+    vehicle.setAttribute("aria-expanded",String(open));
+    if(!mobile.matches)zoomAll();
+  }
+  vehicle.onclick=()=>setDock(dock.hidden);
+  const syncDock=()=>setDock(!mobile.matches);
+  mobile.addEventListener("change",syncDock);
+  syncDock();
+  const brief=q(".fleet-brief");
+  q("[data-brief]").onclick=()=>brief.showModal();
+  q("[data-close-brief]").onclick=()=>brief.close();
   const completed=new Set();
-  q("[data-outcome]").onclick=()=>{q(".report-details").open=true;q(".report-details summary").focus();q(".report-details").scrollIntoView({block:"center"});};
+  q("[data-outcome]").onclick=()=>{brief.showModal();q(".report-details").open=true;q(".report-details summary").focus();};
+  function closeOverlays(event){
+    if(event.key==="Escape" && !root.querySelector("dialog[open]")){
+      setMenu(false);
+      if(mobile.matches)setDock(false);
+    }
+  }
+  document.addEventListener("keydown",closeOverlays);
   const traces=routes.map((r,i)=>{
     L.polyline(r.planned,{color:"#faf6dc",weight:3,dashArray:"4 8",opacity:.85}).addTo(map);
     const halo=L.polyline(r.actual,{weight:11,opacity:.22}).addTo(map);
@@ -210,6 +243,6 @@ export function mountFleet(root, project, today, esc, icon, refresh, projects) {
     lastTick=now;
   },180);
   const observer=new ResizeObserver(()=>map.invalidateSize());observer.observe(map.getContainer());
-  return ()=>{disposed=true;clearInterval(timer);generation++;observer.disconnect();map.remove();};
+  return ()=>{setMenu(false);mobile.removeEventListener("change",syncDock);document.removeEventListener("keydown",closeOverlays);disposed=true;clearInterval(timer);generation++;observer.disconnect();map.remove();};
 }
 
