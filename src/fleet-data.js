@@ -31,7 +31,15 @@ export function fleet(project) {
   return area.trips.map(([destination, points], i) => {
     const planned = [area.center, ...points];
     const actual = [...planned];
-    if (i === 1) actual.splice(2,0,[points[1][0] - .009, points[1][1] + .042]);
+    if (i === 1) {
+      // Place a synthetic detour perpendicular to this leg in every region.
+      const [start,end] = points;
+      const lonScale = Math.cos(start[0] * Math.PI / 180);
+      const north = end[0]-start[0], east = (end[1]-start[1])*lonScale;
+      const length=Math.hypot(north,east);
+      actual.splice(2,0,[(start[0]+end[0])/2 + .016*east/length,
+        (start[1]+end[1])/2 - .016*north/length/lonScale]);
+    }
     return {id: "MOV-0"+(i+1), destination, base: area.base, planned, actual, color: colors[i],
       lead: project.upcoming[i]?.lead || project.visits[i]?.lead || project.visits[0]?.lead || ["Elena Flores","Mateo Rojas","Sofia Vargas"][i],
       liters: [3.2,7.8,3.2][i], expected: [3.4,4.6,2.8][i], detour: i===1,
