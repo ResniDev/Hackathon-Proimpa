@@ -1,0 +1,118 @@
+:root {
+  --ink:#172528; --paper:#f6f4ef; --jade:#086c63; --clay:#ae442c;
+  --dark:var(--ink); --accent:var(--jade); --line:#dcdad3; --muted:#596665;
+  background:var(--paper); color:var(--ink);
+}
+#app,.workspace,.fleet-mode .workspace {background:var(--paper)}
+.sidebar,.fleet-mode .sidebar {background:#172528;color:#ecede4;border:0;padding:29px 15px 20px}
+.brand,.fleet-mode .brand {gap:11px;margin-left:6px}
+.brand strong,.fleet-mode .brand strong {color:#fff7e9;font-size:19px;letter-spacing:.065em}
+.brand small,.fleet-mode .brand small {color:#c1cfca;font-size:10px}
+.brand-mark,.profile-initials {display:grid;place-items:center;flex:none}
+.brand-mark {width:35px;height:35px;background:none;color:#55ceba}
+.weave-mark {width:27px;height:27px;background:currentColor;display:inline-block;clip-path:polygon(38% 0,62% 0,62% 17%,80% 17%,80% 37%,100% 37%,100% 62%,80% 62%,80% 82%,62% 82%,62% 100%,38% 100%,38% 82%,18% 82%,18% 62%,0 62%,0 37%,18% 37%,18% 17%,38% 17%);position:relative}
+.weave-mark:after {content:"";position:absolute;inset:37%;background:#172528}
+.nav-label,.index-label,.cover-date,.field-message-name {font:600 11px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.07em}
+.nav-label {color:#a5b6b3;font-size:10px}
+.nav-item {color:#cad3cf;font-weight:520;border-radius:5px}
+.nav-item:hover {background:#253a3b;color:#fff}
+.nav-item.current {background:#304544;color:white;box-shadow:inset 3px 0 #54cebc}
+.nav-item.current svg {color:#62dbca}
+.sidebar-bottom {border-color:#394746;color:#fff;background:none;line-height:1.4}
+.sidebar-bottom small {display:block;color:#bac7c3}.profile-initials {width:32px;height:32px;border-radius:50%;background:#ecc19c;color:#362f29;font-size:11px;font-weight:750}
+.topbar,.fleet-mode .topbar {height:61px;background:#faf9f5;border-bottom:1px solid var(--line)}
+.project-picker {background:#fff;border-color:#d2d7d0;border-radius:5px}
+.avatar {background:#e7c8ac;color:#453b30}
+main {width:100%;max-width:1400px;padding:24px clamp(14px,2.4vw,38px) 40px}
+.card,.report-builder,.report-card {border-radius:9px;box-shadow:none}
+.button,.code,.date-tile {border-radius:5px}
+.primary,.field-composer-actions button[type=submit] {background:var(--jade)}
+.primary:hover,.field-composer-actions button[type=submit]:hover {background:#05524d}
+.page-heading h1,.report-builder h2 {color:var(--ink);font-weight:730}
+.hero {border-radius:9px;background-color:var(--ink)}
+.code,.date-tile,.green {background:#e4eeeb;color:#0b625b}
+.field-chat {display:block;min-height:0;background:none;border:0;border-radius:0;overflow:visible;box-shadow:none;color:var(--ink)}
+.campo-cover {position:relative;isolation:isolate;overflow:hidden;background:#172528;color:#faf4e8;border-radius:8px}
+.campo-cover:before {content:"";position:absolute;inset:0 0 0 37%;z-index:-1;background:url('/trama-campo.png') no-repeat right center/cover;image-rendering:pixelated}
+.campo-cover-text {padding:28px clamp(22px,3vw,42px) 30px;width:68%}
+.cover-date {color:#b9d4cd;font-size:11px;text-transform:uppercase}
+.campo-cover h1 {font-family:"Manrope Variable",sans-serif;font-size:clamp(34px,4.3vw,67px);font-weight:650;letter-spacing:-.068em;line-height:1.06;margin:14px 0 12px}
+.campo-cover p {display:flex;align-items:center;gap:6px;font-size:13px;color:#d9e7df}.campo-cover p svg {width:15px}
+.campo-grid {display:grid;grid-template-columns:minmax(0,1.8fr) minmax(250px,.85fr);gap:18px;margin-top:18px;align-items:start}
+.field-chat-main,.field-context section {background:#fffefa;border:1px solid var(--line);border-radius:8px}
+.field-chat-main {padding:0;min-height:450px;justify-content:flex-start;overflow:hidden}
+.convo-title {padding:17px 21px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.convo-title h2,.field-context h3 {font:730 17px/1.25 "Manrope Variable",sans-serif;letter-spacing:-.04em;margin:0}
+.convo-title button {background:none;color:var(--jade);border:0;font-size:12px;font-weight:700;padding:6px 0}
+.convo-title button span {font-size:15px}
+.field-conversation {padding:22px;max-height:52vh;min-height:170px;flex:1;align-items:flex-start}
+.field-welcome {margin:0;gap:12px;max-width:none}
+.field-welcome-icon,.field-message-avatar {background:#183733;color:#74dbca;border-radius:5px;width:32px;height:32px}
+.field-welcome-icon .weave-mark,.field-message-avatar .weave-mark {width:16px;height:16px}
+.field-welcome strong {font-size:16px;line-height:1.4}
+.field-welcome p,.field-message-content {font-size:14px;color:#4d5e5c;line-height:1.6}
+.field-brief-action {color:var(--jade);font-size:13px}
+.field-composer {margin:0 19px 19px;padding:14px;background:#fff;border:1px solid #b7c5c0;border-radius:7px;box-shadow:0 3px 8px #16252809}
+.field-composer:focus-within {border-color:var(--jade);box-shadow:0 0 0 2px #086c631a}
+.field-composer textarea {min-height:52px;font-size:15px}
+.field-composer-actions .field-mic {display:flex;gap:5px;width:auto;padding:0 10px;background:#e9efeb;color:#244e47}
+.field-composer-actions button {border-radius:5px;min-height:40px}
+.field-context {display:grid;gap:14px;background:none;border:0;padding:0;min-width:0}
+.field-context section {padding:18px 20px}
+.index-label {color:#5a6d69;text-transform:uppercase;font-size:10px}
+.project-index h2 {margin:6px 0 16px;font:750 22px/1.1 "Manrope Variable",sans-serif;letter-spacing:-.045em}
+.project-links {display:grid;position:relative}
+.project-links:before {content:"";position:absolute;top:16px;bottom:17px;left:4px;border-left:1px solid #8db7ab}
+.project-links button,.field-suggestion {position:relative;background:transparent;border:0;display:flex;align-items:center;width:100%;text-align:left}
+.project-links button {min-height:35px;gap:11px;font-size:13px;padding:4px 0}
+.node {background:#ecf3eb;border:1.5px solid var(--jade);width:9px;height:9px;transform:rotate(45deg)}
+.link-count {font:600 12px/1.4 ui-monospace,monospace;margin-left:auto}
+.field-suggestions {display:grid;gap:0}
+.field-suggestions h3 {margin:0 0 9px}
+.field-suggestion {padding:11px 0;border-top:1px solid var(--line);border-radius:0;justify-content:space-between;color:var(--ink)}
+.field-suggestion:hover,.project-links button:hover {transform:none;background:#f4f5ef}
+.field-suggestion strong {font-size:13px}.field-suggestion small {font-size:11px;color:#576360}
+.field-suggestion>svg {width:15px;color:var(--jade)}
+.mission {border-radius:10px}.terrain {border-radius:9px}.fleet-bottom section {border-radius:9px}
+@media(min-width:851px){#app,#app.fleet-mode {grid-template-columns:195px minmax(0,1fr)}}
+@media(max-width:850px){
+  .sidebar,.fleet-mode .sidebar {padding:8px 12px;gap:0}
+  .sidebar nav {flex-wrap:nowrap;overflow-x:auto;margin:0;padding-top:4px}
+  .brand {margin:0}.brand small {display:none}
+  .nav-item {white-space:nowrap;flex:none;min-height:34px}
+  .nav-item.current {box-shadow:inset 0 -2px #54cebc}
+}
+@media(max-width:720px){
+  main {padding:12px 12px 24px}.topbar {height:47px}
+  .campo-grid {grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}
+  .campo-cover-text {width:73%;padding:18px}.campo-cover:before {left:47%;background-position:left center;background-size:auto 100%}
+  .campo-cover h1 {font-size:clamp(29px,7vw,42px);margin:8px 0;line-height:1.04}
+  .cover-date {font-size:9px}.campo-cover p {font-size:11px}
+  .field-chat-main {min-height:0;gap:0}.convo-title {padding:12px 14px}.convo-title h2 {font-size:16px}
+  .field-conversation {min-height:100px;padding:16px 14px;max-height:46dvh}
+  .field-composer {margin:0 12px 12px}.field-context section {padding:16px}
+  .field-suggestions {grid-template-columns:1fr}
+}
+.demo-controls{display:flex;gap:6px;margin-top:9px}
+.demo-controls button{background:#173a36;border:0;border-radius:5px;color:#fff;font-size:12px;font-weight:650;min-height:38px;padding:0 14px}
+.demo-controls [data-reset]{background:#e1e6df;color:#26423c;font-size:19px}
+.dispatch-feed{list-style:none;padding:0;margin:10px 0;display:grid;gap:4px}
+.dispatch-feed li{display:flex;align-items:baseline;gap:8px;font-size:11px;line-height:1.45}
+.dispatch-feed b{font:650 10px ui-monospace,monospace;color:#415b53}
+.event-decision{background:#f5edcc;padding:6px;border-radius:4px}
+.trip-strip progress{width:100%;height:6px;accent-color:#0b7467}
+@media(max-width:680px){.fleet-mode .terrain{min-height:440px}.map-card{padding:10px 13px}.demo-controls button{min-height:40px}}
+.route-outcome{display:block;background:#e1efe3;color:#174e3b;border:0;border-radius:4px;font-size:11px;font-weight:700;min-height:32px;margin-top:6px}
+@media(max-width:680px){
+  .fleet-mode .terrain{min-height:475px}
+  .terrain .fleet-map,.terrain .terrain-shade{bottom:110px}
+  .terrain .map-card{bottom:0;left:0;right:0;min-height:110px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:center;gap:4px 9px;border-radius:0;padding:10px 13px;box-shadow:none}
+  .terrain .map-card .route-outcome{grid-column:1/-1;grid-row:2}
+  .terrain .map-card .demo-controls{grid-column:2;grid-row:1;margin:0}
+  .terrain .map-card .demo-controls button{padding-inline:8px}
+  .terrain .map-tools,.terrain .map-key{bottom:125px}
+  .terrain .telemetry span{display:block}.terrain .telemetry span b{margin-left:6px}
+}
+.incident [data-dismiss-event]{float:right;min-width:30px;min-height:30px;margin:0;color:#303931;font-size:17px}
+.map-tools [data-play]{min-width:38px;min-height:38px}
+@media(max-width:680px){.terrain .incident{bottom:11px;left:9px;width:calc(100% - 18px)}}

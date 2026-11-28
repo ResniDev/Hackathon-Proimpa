@@ -1,0 +1,131 @@
+@layer base {
+.report-builder {
+  padding: 25px;
+  margin-bottom: 20px;
+}
+.report-eyebrow {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #79907d;
+}
+.report-builder h2 {
+  font-size: 20px;
+  margin: 7px 0;
+}
+.report-builder > div > p {
+  color: #758278;
+  font-size: 13px;
+  line-height: 1.6;
+  max-width: 650px;
+}
+.report-form {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.report-form label {
+  display: grid;
+  gap: 6px;
+  color: #52685a;
+  font-size: 12px;
+  font-weight: 700;
+}
+.report-form input {
+  border: 1px solid #d9e3d8;
+  border-radius: 8px;
+  background: white;
+  padding: 10px;
+  color: #263c2f;
+  font: inherit;
+}
+.report-form-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.report-preview {
+  margin-top: 24px;
+  padding-top: 22px;
+  border-top: 1px solid #e3eae1;
+  color: #475b4d;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.report-preview-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+.report-preview h3 {
+  font-size: 18px;
+  color: #22382a;
+  margin: 5px 0;
+}
+.report-preview-heading p {
+  margin: 0;
+  color: #849187;
+}
+.report-count {
+  height: fit-content;
+  background: #edf5ea;
+  color: #52765a;
+  border-radius: 20px;
+  padding: 5px 10px;
+  font-size: 11px;
+}
+.report-preview h4 {
+  color: #263c2f;
+  font-size: 14px;
+  margin: 20px 0 5px;
+}
+.report-preview p {
+  margin: 5px 0;
+}
+.report-preview ul {
+  padding-left: 20px;
+  margin: 5px 0;
+}
+.report-table-wrap {
+  overflow-x: auto;
+}
+.report-preview table {
+  border-collapse: collapse;
+  min-width: 750px;
+  width: 100%;
+  font-size: 11px;
+}
+.report-preview th,
+.report-preview td {
+  border: 1px solid #e1e9df;
+  padding: 8px;
+  text-align: left;
+  vertical-align: top;
+}
+.report-preview th {
+  background: #f2f6f0;
+  color: #52685a;
+}
+@media (max-width: 600px) {
+  .report-builder {
+    padding: 18px;
+  }
+  .report-form label {
+    flex: 1 1 130px;
+  }
+  .report-form input {
+    width: 100%;
+  }
+  .report-form-actions {
+    width: 100%;
+  }
+  .report-form-actions button {
+    flex: 1;
+  }
+}
+
+}
